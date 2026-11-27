@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TP Vibing : audit et dépannage d'une infrastructure Cisco – Portfolio Mathis Allezy – BTS SIO SISR</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header><div class="wrap">
+<span class="brand">Mathis Allezy</span>
+<nav><a href="index.html">Accueil</a><a href="parcours.html">Parcours</a><a href="realisations.html" class=on>Réalisations</a><a href="veille.html">Veille</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<main class="wrap">
+
+<p><a href="realisations.html">← Toutes les réalisations</a></p>
+<h1>TP Vibing : audit, sécurisation et dépannage d'une infrastructure Cisco</h1>
+<p><span class="tag">MyDigitalSchool – TP individuel</span><span class="tag">24/11/2026</span>
+<span class="tag">Packet Tracer</span><span class="tag">Épreuve E6 (bloc 2)</span></p>
+
+<h2>Contexte</h2>
+<p>Dans ce TP, je reprends l'infrastructure réseau d'une entreprise fictive, <strong>Vibing</strong>, simulée dans Packet Tracer.
+Je dois d'abord comprendre et auditer le réseau (équipements, VLAN, redondance, routage, services), vérifier sa sécurité, puis traiter un
+incident : <strong>le service Marketing n'a plus accès à Internet</strong>. <span class="todo">Précise le cadre : quelle consigne, quel formateur.</span></p>
+
+<h2>Infrastructure étudiée</h2>
+<table>
+<tr><th>Équipement</th><th>Modèle</th><th>Rôle</th></tr>
+<tr><td>SW-MARKETING-ACCESS</td><td>Cisco Catalyst 2960</td><td>Switch d'accès du service Marketing (VLAN 20)</td></tr>
+<tr><td>SW-CORE</td><td>Cisco Catalyst 3650</td><td>Switch de cœur, routage inter-VLAN, DHCP</td></tr>
+<tr><td>ASA-FW</td><td>Cisco ASA 5505</td><td>Pare-feu : zones inside, DMZ, outside</td></tr>
+<tr><td>ISP</td><td>Cisco 2901</td><td>Routeur du fournisseur d'accès</td></tr>
+</table>
+<p>Réseaux : VLAN 20 Marketing, VLAN 50 Serveurs, VLAN 99 Management ; serveur DNS interne ; serveur web en DMZ.</p>
+
+<h2>Ce que j'ai réalisé</h2>
+
+<h3>1. Inventaire et cartographie</h3>
+<p>Relevé du modèle, du nom, de la version et des adresses de chaque équipement, des voisins CDP, et des adresses MAC des PC du Marketing.
+J'ai expliqué pourquoi le pare-feu n'apparaît pas dans CDP.</p>
+
+<h3>2. VLAN, trunk, redondance et Spanning Tree</h3>
+<ul>
+<li>Analyse du trunk entre le switch d'accès et le cœur : VLAN autorisés 20 et 99, VLAN natif 99, 802.1Q.</li>
+<li>Redondance par <strong>EtherChannel LACP</strong> (deux liens regroupés dans Po1).</li>
+<li>Spanning Tree en mode Rapid-PVST+, avec SW-CORE élu racine grâce à sa priorité.</li>
+<li>Test de basculement : désactivation d'un des deux liens, <strong>0 paquet perdu</strong> sur un ping continu.</li>
+<li>Point de vigilance relevé : le VLAN natif est aussi le VLAN de management, ce qui est un risque (VLAN hopping) ; je recommande un VLAN natif dédié.</li>
+</ul>
+<figure><img src="assets/img/tp-etherchannel.png" alt="EtherChannel LACP : Po1 en service avec Gi0/1 et Gi0/2"><figcaption>EtherChannel LACP : Po1 en service avec Gi0/1 et Gi0/2</figcaption></figure>
+<figure><img src="assets/img/tp-stp.png" alt="Spanning Tree du VLAN 20 : SW-CORE est la racine"><figcaption>Spanning Tree du VLAN 20 : SW-CORE est la racine</figcaption></figure>
+<figure><img src="assets/img/tp-basculement.png" alt="Un lien désactivé : l'EtherChannel reste en service sur l'autre lien"><figcaption>Un lien désactivé : l'EtherChannel reste en service sur l'autre lien</figcaption></figure>
+<figure><img src="assets/img/tp-ping-basculement.png" alt="Ping continu pendant le test : aucune perte"><figcaption>Ping continu pendant le test : aucune perte</figcaption></figure>
+
+<h3>3. Routage, DHCP et DNS</h3>
+<p>Vérification du routage inter-VLAN sur le switch de cœur (<code>ip routing</code>, SVI, route par défaut vers le pare-feu), de la distribution DHCP
+du VLAN 20 (pool, adresses exclues, passerelle, DNS) et des enregistrements du serveur DNS interne. J'ai testé l'effet de la désactivation du routage,
+puis je l'ai rétabli en remettant aussi la route par défaut. J'ai aussi repéré une probable erreur dans le DNS : <code>www</code> pointe vers le serveur DNS et non vers le serveur web.</p>
+<figure><img src="assets/img/tp-routage-dhcp.png" alt="Table de routage du cœur et baux DHCP du VLAN 20"><figcaption>Table de routage du cœur et baux DHCP du VLAN 20</figcaption></figure>
+
+<h3>4. Sécurisation de l'administration et des ports</h3>
+<ul>
+<li>Audit du stockage des mots de passe sur les switches.</li>
+<li>Administration en <strong>SSH version 2</strong> uniquement (Telnet interdit).</li>
+<li><strong>ACL sur les lignes VTY</strong> : seul le VLAN de management peut administrer les switches ; test refusé depuis un poste du Marketing.</li>
+<li><strong>Port-security</strong> sur les ports des PC (1 adresse MAC par port, mode sticky, violation en shutdown) ; test avec une MAC inconnue : le port passe en err-disabled.</li>
+</ul>
+<figure><img src="assets/img/tp-acl-vty.png" alt="Connexion SSH refusée depuis un poste hors du VLAN de management"><figcaption>Connexion SSH refusée depuis un poste hors du VLAN de management</figcaption></figure>
+<figure><img src="assets/img/tp-port-security.png" alt="Violation de port-security : le port Fa0/2 passe en err-disabled"><figcaption>Violation de port-security : le port Fa0/2 passe en err-disabled</figcaption></figure>
+
+<h3>5. Pare-feu ASA : zones, NAT et ACL</h3>
+<p>Cartographie des zones et de leurs niveaux de sécurité (inside 100, DMZ 50, outside 0), test des flux sans ACL, configuration du NAT dynamique (PAT)
+pour le réseau interne et du NAT statique pour le serveur web, ACL d'entrée sur l'interface outside, et inspection des protocoles.</p>
+<figure><img src="assets/img/tp-nat-acl.png" alt="ACL OUTSIDE-IN et traductions NAT visibles sur l'ASA"><figcaption>ACL OUTSIDE-IN et traductions NAT visibles sur l'ASA</figcaption></figure>
+
+<h3>6. Dépannage : le Marketing n'a plus accès à Internet</h3>
+<p><strong>Démarche :</strong> reproduction du symptôme (ping de l'ASA vers le routeur du FAI : 0 %), évaluation de l'impact, puis diagnostic <strong>couche par couche</strong> :
+physique, VLAN, interface logique, adressage IP, ARP, puis filtrage. Tout était correct jusqu'à l'ARP, donc le problème venait du filtrage.</p>
+<p><strong>Cause :</strong> l'ACL d'entrée de l'interface outside n'autorisait que le HTTP vers le serveur web ; les réponses ICMP du FAI étaient bloquées par le refus implicite en fin d'ACL.
+Preuve : sans l'ACL, le ping passait 5/5.</p>
+<p><strong>Correction :</strong> ajout des règles autorisant les réponses ICMP (echo-reply, unreachable) dans l'ACL en conservant la règle du serveur web, puis sauvegarde de la configuration.
+<strong>Validation :</strong> ping ASA vers FAI à 100 %, ping d'un PC du Marketing vers 8.8.8.8 réussi.</p>
+<figure><img src="assets/img/tp-incident.png" alt="Symptôme reproduit : ping de l'ASA vers le FAI à 0 %"><figcaption>Symptôme reproduit : ping de l'ASA vers le FAI à 0 %</figcaption></figure>
+<figure><img src="assets/img/tp-correction.png" alt="Correction de l'ACL et ping rétabli à 100 %"><figcaption>Correction de l'ACL et ping rétabli à 100 %</figcaption></figure>
+<figure><img src="assets/img/tp-validation.png" alt="Validation depuis un PC du Marketing vers 8.8.8.8"><figcaption>Validation depuis un PC du Marketing vers 8.8.8.8</figcaption></figure>
+<p>J'ai terminé par une <strong>fiche de clôture</strong> : cause, action corrective, durée d'indisponibilité estimée (environ 10 minutes),
+mesure préventive (tester ping et HTTP après toute modification d'ACL, sauvegarder avant changement) et mise à jour de la documentation.</p>
+
+<h2>Compétences mobilisées</h2>
+<ul>
+<li><strong>Bloc 2 :</strong> installer et tester une solution d'infrastructure réseau ; exploiter, dépanner et superviser une solution d'infrastructure réseau.</li>
+<li><strong>Bloc 3 :</strong> sécuriser les équipements et les accès (SSH, ACL, port-security, pare-feu, NAT).</li>
+</ul>
+
+<h2>Difficultés et bilan</h2>
+<p>Packet Tracer n'accepte pas toutes les commandes d'un vrai équipement (par exemple <code>show running-config interface</code> sur le 3650, ou la règle time-exceeded sur l'ASA) :
+j'ai adapté mes commandes. <span class="todo">Ajoute ce que tu ferais autrement et ce que tu as appris.</span></p>
+<p><em>Environnement simulé (Packet Tracer) : aucun nom, mot de passe ou donnée réelle n'est publié.</em></p>
+
+</main>
+<footer><div class="wrap">Portfolio BTS SIO option SISR – MyDigitalSchool – Session 2027</div></footer>
+</body>
+</html>
