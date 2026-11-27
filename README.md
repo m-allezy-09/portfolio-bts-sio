@@ -1,13 +1,13 @@
 # Portfolio BTS SIO – option SISR
 
-Portfolio en ligne de [PRÉNOM NOM] – BTS SIO SISR, MyDigitalSchool, session 2026.
+Portfolio en ligne de Mathis Allezy – BTS SIO SISR, MyDigitalSchool, session 2026.
 
 ## Structure
 
 - `index.html` : accueil et présentation
 - `parcours.html` : formation, stage, compétences
 - `realisations.html` : liste des réalisations et tableau des compétences du bloc 1
-- `realisation-1.html` à `realisation-3.html` : une page par réalisation
+- `realisation-1.html` à `realisation-4.html` : une page par réalisation
 - `veille.html` : veille technologique
 - `contact.html` : contact et documents
 - `assets/` : style, images (`img/`), documents PDF (`docs/`)
@@ -23,7 +23,7 @@ Portfolio en ligne de [PRÉNOM NOM] – BTS SIO SISR, MyDigitalSchool, session 2
 ## À compléter
 
 Cherche les zones surlignées en jaune sur chaque page (texte à remplacer), puis :
-- remplace `[PRÉNOM NOM]` dans les pages ;
+- remplace `Mathis Allezy` dans les pages ;
 - ajoute tes images dans `assets/img/` et tes PDF dans `assets/docs/` ;
 - supprime la page `realisation-3.html` (et sa ligne dans `realisations.html`) si tu n'en as que deux.
 
