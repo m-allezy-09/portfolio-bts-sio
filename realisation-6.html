@@ -28,7 +28,7 @@ Le renouvellement se fait au fur et à mesure des sorties de garantie : il y a e
 <ul>
 <li>Nous disposons d'une <strong>liste des renouvellements</strong> avec la date de sortie de garantie de chaque poste.</li>
 <li>Les postes sont traités <strong>dans l'ordre : les plus anciens en premier</strong>, sans priorité particulière pour certains utilisateurs.</li>
-<li>Chaque renouvellement est <strong>suivi par un ticket</strong> dans GLPI, ce qui permet de vérifier l'avancement.</li>
+<li>Les échanges avec l'utilisateur se font <strong>par e-mail depuis la boîte du helpdesk</strong> : un plugin GLPI crée automatiquement un <strong>ticket</strong> à partir de chaque e-mail, ce qui permet de suivre l'avancement.</li>
 <li>Temps estimé par poste : <strong>1 à 2 jours</strong> pour préparer le nouveau PC, environ <strong>1 heure</strong> pour récupérer les données locales
 et <strong>1 heure</strong> pour paramétrer la session de l'utilisateur.</li>
 </ul>
@@ -38,19 +38,30 @@ et <strong>1 heure</strong> pour paramétrer la session de l'utilisateur.</li>
 <li><strong>Paramétrage du BIOS.</strong></li>
 <li><strong>Installation du système avec MDT</strong> (Windows 11) : voir la <a href="procedure-mdt.html">procédure détaillée</a>.</li>
 <li><strong>Configuration du poste</strong> (paramètres communs). <span class="todo">Précise quelques exemples concrets.</span></li>
-<li><strong>Prise de contact avec l'utilisateur</strong> pour savoir de quelles applications il a besoin.</li>
+<li><strong>Prise de contact avec l'utilisateur</strong> par e-mail (voir ci-dessous) : liste des applications à conserver, besoin éventuel du dossier Téléchargements, rendez-vous.</li>
 <li><strong>Sauvegarde des données locales</strong> de l'ancien poste, avec la séquence de tâches MDT de sauvegarde des données utilisateur, lancée en administrateur local, session de l'utilisateur fermée.</li>
 <li><strong>Restauration sur la session de l'utilisateur</strong> du nouveau poste avec la séquence MDT de restauration des données utilisateur, puis paramétrage de sa session.</li>
 <li><strong>Remise du poste</strong> et mise à jour du ticket GLPI et de l'inventaire. <span class="todo">Dis ce que tu fais de l'ancien poste.</span></li>
 </ol>
-<figure><img src="assets/img/renouvellement-ticket.png" alt="Ticket GLPI de renouvellement" onerror="this.style.display='none'">
-<figcaption><span class="todo">Capture d'un ticket de renouvellement GLPI (à déposer dans assets/img/renouvellement-ticket.png, données personnelles masquées)</span></figcaption></figure>
+<h2>Communication avec l'utilisateur</h2>
+<p>Avant l'intervention, le helpdesk envoie un e-mail à l'utilisateur concerné. Ce message :</p>
+<ul>
+<li>annonce le renouvellement de son PC, dont la garantie a expiré ;</li>
+<li>prévient que l'intervention dure <strong>au minimum deux heures</strong> et que sa présence est nécessaire pendant la dernière demi-heure, pour finaliser la configuration ;</li>
+<li>lui demande de <strong>trier ses dossiers et fichiers locaux</strong> avant l'intervention, pour gagner du temps lors du transfert (le contenu de Google Drive n'est pas concerné) ;</li>
+<li>demande s'il a besoin de récupérer son dossier <strong>Téléchargements</strong> ;</li>
+<li>demande la <strong>liste des applications</strong> à conserver sur la nouvelle machine ;</li>
+<li>lui rappelle d'apporter son <strong>chargeur</strong> et son <strong>outil d'authentification VPN</strong> : un test de connexion est fait avec la nouvelle machine le jour du rendez-vous.</li>
+</ul>
+<p>L'utilisateur répond par e-mail avec ses applications et ses besoins. Le rendez-vous est planifié dès que les applications demandées sont installées sur le nouveau poste.
+Je réponds aux questions et confirme les installations par e-mail (par exemple un oubli d'application signalé après coup).</p>
+<figure><img src="assets/img/renouvellement-mail.png" alt="E-mail de préparation du renouvellement" onerror="this.style.display='none'">
+<figcaption><span class="todo">Capture de l'e-mail type, anonymisée (noms, adresses, applications) : à déposer dans assets/img/renouvellement-mail.png</span></figcaption></figure>
 <figure><img src="assets/img/renouvellement-liste.png" alt="Liste de suivi des renouvellements" onerror="this.style.display='none'">
 <figcaption><span class="todo">Capture de la liste de renouvellement (sans noms d'utilisateurs)</span></figcaption></figure>
 
 <h2>Difficultés rencontrées</h2>
-<p>Quand l'utilisateur a beaucoup de dossiers en local, la sauvegarde et la restauration prennent nettement plus de temps.
-<span class="todo">Dis comment tu gères cela (prévenir l'utilisateur, tri, déplacement vers un espace partagé…).</span></p>
+<p>Quand l'utilisateur a beaucoup de dossiers en local, la sauvegarde et la restauration prennent nettement plus de temps. Pour limiter ce risque, l'e-mail de préparation demande à l'utilisateur de faire le tri avant l'intervention et précise que Google Drive n'est pas concerné par le transfert.</p>
 
 <h2>Compétences mobilisées (bloc 1)</h2>
 <ul>
