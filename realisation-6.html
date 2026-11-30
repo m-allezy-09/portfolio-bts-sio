@@ -36,11 +36,11 @@ et <strong>1 heure</strong> pour paramétrer la session de l'utilisateur.</li>
 <h2>Déroulement</h2>
 <ol>
 <li><strong>Paramétrage du BIOS.</strong></li>
-<li><strong>Installation du système avec MDT</strong> (Windows 11).</li>
+<li><strong>Installation du système avec MDT</strong> (Windows 11) : voir la <a href="procedure-mdt.html">procédure détaillée</a>.</li>
 <li><strong>Configuration du poste</strong> (paramètres communs). <span class="todo">Précise quelques exemples concrets.</span></li>
 <li><strong>Prise de contact avec l'utilisateur</strong> pour savoir de quelles applications il a besoin.</li>
-<li><strong>Sauvegarde des données locales</strong> de l'ancien poste.</li>
-<li><strong>Restauration sur la session de l'utilisateur</strong> du nouveau poste, puis paramétrage de sa session.</li>
+<li><strong>Sauvegarde des données locales</strong> de l'ancien poste, avec la séquence de tâches MDT de sauvegarde des données utilisateur, lancée en administrateur local, session de l'utilisateur fermée.</li>
+<li><strong>Restauration sur la session de l'utilisateur</strong> du nouveau poste avec la séquence MDT de restauration des données utilisateur, puis paramétrage de sa session.</li>
 <li><strong>Remise du poste</strong> et mise à jour du ticket GLPI et de l'inventaire. <span class="todo">Dis ce que tu fais de l'ancien poste.</span></li>
 </ol>
 <figure><img src="assets/img/renouvellement-ticket.png" alt="Ticket GLPI de renouvellement" onerror="this.style.display='none'">

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procédure : installation de Windows 11 via MDT – Portfolio Mathis Allezy – BTS SIO SISR</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header><div class="wrap">
+<span class="brand">Mathis Allezy</span>
+<nav><a href="index.html">Accueil</a><a href="parcours.html">Parcours</a><a href="realisations.html" class=on>Réalisations</a><a href="veille.html">Veille</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<main class="wrap">
+
+<p><a href="realisations.html">← Toutes les réalisations</a></p>
+<h1>Procédure : installation de Windows 11 via MDT</h1>
+<p>Procédure que j'ai rédigée avec mon équipe dans notre documentation interne (Atlassian) et que j'applique pour installer un poste neuf
+ou renouvelé. Elle est utilisée dans les réalisations
+<a href="realisation-2.html">2 (arrivée d'un collaborateur)</a> et <a href="realisation-6.html">6 (renouvellement de postes)</a>.
+<em>Les éléments internes (adresses, noms de serveurs, comptes, mots de passe) sont volontairement retirés.</em></p>
+
+<h2>Étape 1 – Préparer le BIOS (poste Dell)</h2>
+<p>Accéder au BIOS avec la touche <strong>F2</strong> et activer les options avancées (Advanced Setup), puis :</p>
+<ul>
+<li><strong>Boot Configuration :</strong> retirer les entrées IPv6 et HTTP(s) Boot.</li>
+<li><strong>Storage :</strong> passer SATA/NVMe Operation en <strong>AHCI/NVMe</strong> et activer le <strong>SMART reporting</strong>.</li>
+<li><strong>Connection :</strong> désactiver IPv6 PXE Boot et HTTP(s) Boot.</li>
+<li><strong>Power :</strong> activer <strong>Block Sleep</strong>.</li>
+<li><strong>Passwords :</strong> activer le mot de passe du BIOS.</li>
+<li><strong>Update / Recovery :</strong> ne laisser que le premier bouton activé.</li>
+</ul>
+<p>Valider avec <em>Apply changes</em>, puis <em>Exit</em>, et appuyer sur <strong>F12</strong> au redémarrage.</p>
+<figure><img src="assets/img/proc-bios-storage.png" alt="BIOS : stockage en AHCI/NVMe avec SMART reporting"><figcaption>BIOS – Storage : mode AHCI/NVMe et SMART reporting</figcaption></figure>
+<figure><img src="assets/img/proc-bios-power.png" alt="BIOS : option Block Sleep"><figcaption>BIOS – Power : Block Sleep activé</figcaption></figure>
+
+<h2>Étape 2 – Démarrer sur le réseau de déploiement</h2>
+<ol>
+<li>Brancher le PC sur une <strong>dock réseau dédiée (hors NAC)</strong> en USB-C.</li>
+<li>Dans le menu de démarrage, choisir <strong>USB NIC (IPv4)</strong>, puis saisir le mot de passe du BIOS.</li>
+<li>Dans le Windows Boot Manager, choisir l'entrée <strong>MDT</strong>.</li>
+</ol>
+
+<h2>Étape 3 – Assistant de déploiement MDT</h2>
+<ol>
+<li>S'authentifier pour accéder au partage de déploiement.</li>
+<li>Choisir la <strong>séquence de tâches</strong> « Windows 11 Pro 24H2 ». D'autres séquences existent : sauvegarde des données utilisateur,
+restauration des données utilisateur, installation des applications seules.</li>
+<li>Renseigner le <strong>nom de la machine</strong> et la jonction au domaine.</li>
+<li>Cliquer sur <em>Next</em> jusqu'à l'écran « Ready », puis sur <strong>Begin</strong> pour lancer l'installation.</li>
+</ol>
+
+<h2>Étape 4 – Script de post-installation</h2>
+<ol>
+<li>Saisir l'<strong>identifiant AD de l'utilisateur final</strong> (première lettre du prénom suivie du nom), puis confirmer.</li>
+<li>Indiquer le type de poste : <strong>fixe (1)</strong> ou <strong>portable (2)</strong>.</li>
+<li>Laisser l'installation automatique des applications se dérouler et accepter les fenêtres demandées.</li>
+<li>Le script configure <strong>Dell Command Update</strong> (mises à jour automatiques et mot de passe BIOS sécurisé).</li>
+</ol>
+
+<h2>Étape 5 – Finalisation</h2>
+<ol>
+<li>Mettre à jour les applications du Microsoft Store.</li>
+<li>Pendant les mises à jour, retrouver l'ordinateur dans <strong>Active Directory</strong> et le déplacer dans l'unité d'organisation adaptée.</li>
+<li>Redémarrer, se reconnecter en administrateur et lancer <code>gpupdate /force /wait:0</code>, puis redémarrer.</li>
+<li><strong>Forcer l'inventaire GLPI</strong> depuis l'agent de la machine.</li>
+<li>Vérifier l'avancement du chiffrement <strong>BitLocker</strong> avec <code>manage-bde -status</code>.</li>
+</ol>
+
+<h2>Compétences mobilisées</h2>
+<ul>
+<li>Gérer le patrimoine informatique (inventaire GLPI, rattachement au domaine).</li>
+<li>Mettre à disposition des utilisateurs un service informatique (poste prêt à l'emploi).</li>
+<li>Sécuriser les équipements (mot de passe BIOS, BitLocker, stratégies de groupe).</li>
+</ul>
+<p><span class="todo">Ajoute ce que tu as amélioré ou rédigé toi-même dans cette procédure.</span></p>
+
+</main>
+<footer><div class="wrap">Portfolio BTS SIO option SISR – MyDigitalSchool – Session 2027</div></footer>
+</body>
+</html>
