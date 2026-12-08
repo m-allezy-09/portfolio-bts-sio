@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Script Python : analyse d'en-tête de fichier BMP – Portfolio Mathis Allezy – BTS SIO SISR</title>
+<title>Script Python : lecture et traitement d'une image BMP – Portfolio Mathis Allezy – BTS SIO SISR</title>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -14,15 +14,107 @@
 <main class="wrap">
 
 <p><a href="realisations.html">← Toutes les réalisations</a></p>
-<h1>Script Python : analyse d'en-tête de fichier BMP</h1>
-<p><span class="tag"><span class="todo">École / perso : à préciser</span></span><span class="tag"><span class="todo">Période</span></span></p>
-<h2>Contexte et besoin</h2><p><span class="todo">Pourquoi ce script, dans quel cadre.</span></p>
-<h2>Solution</h2><p><span class="todo">Ce que lit le script dans l'en-tête BMP, comment il est organisé.</span></p>
-<h2>Outils</h2><ul><li>Python <span class="todo">version</span></li></ul>
+<h1>Script Python : lecture et traitement d'une image BMP</h1>
+<p><span class="tag">TP à l'école – MyDigitalSchool</span><span class="tag"><span class="todo">Période : à préciser</span></span><span class="tag">Python</span></p>
+
+<h2>Contexte et besoin</h2>
+<p>Dans le cadre d'un TP, j'ai écrit un programme Python qui <strong>lit un fichier image au format BMP sans bibliothèque d'image</strong> :
+le script ouvre le fichier en mode binaire, lit lui-même l'en-tête et les pixels, puis affiche et transforme l'image.
+L'objectif est de comprendre comment une image est réellement stockée dans un fichier.</p>
+
+<h2>Principe : lire l'en-tête du fichier BMP</h2>
+<p>Un fichier BMP commence par un en-tête dont chaque information se trouve à une position fixe (offset). Le script se place à la bonne position avec <code>seek()</code>
+puis lit le nombre d'octets nécessaire :</p>
+<table>
+<tr><th>Information</th><th>Offset</th><th>Taille lue</th></tr>
+<tr><td>Signature « BM »</td><td>0</td><td>2 octets</td></tr>
+<tr><td>Taille du fichier</td><td>2</td><td>4 octets</td></tr>
+<tr><td>Début des pixels</td><td>10</td><td>4 octets</td></tr>
+<tr><td>Largeur</td><td>18</td><td>4 octets</td></tr>
+<tr><td>Hauteur</td><td>22</td><td>4 octets</td></tr>
+<tr><td>Bits par pixel</td><td>28</td><td>2 octets</td></tr>
+</table>
+<p>Les nombres sont stockés sur plusieurs octets, le poids faible en premier. J'ai donc écrit une fonction qui reconstitue la valeur :</p>
+<pre><code>def calculer_valeur_4_octets(donnees):
+    b0 = donnees[0]
+    b1 = donnees[1]
+    b2 = donnees[2]
+    b3 = donnees[3]
+    return b0 + (256 * b1) + (256**2 * b2) + (256**3 * b3)
+
+with open(nom_fichier, &quot;rb&quot;) as f:
+    f.seek(18)
+    data_largeur = f.read(4)
+    largeur = calculer_valeur_4_octets(data_largeur)</code></pre>
+<p>En avançant dans le TP, j'ai remarqué que le nombre de bits par pixel est stocké sur <strong>2 octets</strong> et non 4 :
+j'ai ajouté après coup une fonction <code>calculer_valeur_2_octets</code> pour cela.</p>
+
+<h2>Lire les pixels</h2>
+<ul>
+<li>Chaque pixel de l'image (24 bits) occupe <strong>3 octets, dans l'ordre bleu, vert, rouge</strong> (et non RGB).</li>
+<li>Chaque ligne est complétée par du <strong>padding</strong> pour que sa taille soit un multiple de 4 octets. Je le calcule pour trouver le début de la ligne suivante :</li>
+</ul>
+<pre><code>taille_octets = largeur * 3
+reste = taille_octets % 4
+
+if reste == 0:
+    padding = 0
+else:
+    padding = 4 - reste
+
+taille_ligne = largeur * 3 + padding</code></pre>
+
+<h2>Charger l'image dans un tableau NumPy et l'afficher</h2>
+<p>Je parcours l'image ligne par ligne, en lisant chaque ligne complète (pixels + padding), et je range les couleurs dans un tableau NumPy en les remettant dans l'ordre rouge, vert, bleu :</p>
+<pre><code>img = np.zeros((hauteur, largeur, 3), dtype=np.uint8)
+f.seek(debut_pixels)
+
+for ligne in range(hauteur):
+    data = f.read(taille_ligne)
+    for x in range(largeur):
+        bleu = data[3*x + 0]
+        vert = data[3*x + 1]
+        rouge = data[3*x + 2]
+        img[ligne, x, 0] = rouge
+        img[ligne, x, 1] = vert
+        img[ligne, x, 2] = bleu</code></pre>
+<p>Je l'affiche avec Matplotlib. L'image apparaît d'abord à l'envers, car un BMP stocke ses lignes <strong>de bas en haut</strong> : je la retourne avec <code>np.flipud()</code>.</p>
+
+<h2>Bonus réalisés</h2>
+<ul>
+<li><strong>Effet miroir</strong> avec <code>np.fliplr()</code> (retournement gauche-droite).</li>
+<li><strong>Niveaux de gris</strong> : moyenne (R + V + B) / 3 appliquée aux trois canaux.</li>
+<li><strong>Flou par blocs (mosaïque)</strong> : l'image est découpée en blocs de 7 × 7 pixels, remplis avec la couleur moyenne du bloc. Seules deux boucles parcourent les blocs ; le calcul de chaque bloc utilise le découpage NumPy :</li>
+</ul>
+<pre><code>def flou_blocs(img, hauteur, largeur, N):
+    img_flou = np.zeros((hauteur, largeur, 3), dtype=np.uint8)
+    for by in range(0, hauteur, N):
+        for bx in range(0, largeur, N):
+            bloc = img[by:by+N, bx:bx+N]
+            mR = int(np.mean(bloc[:, :, 0]))
+            mV = int(np.mean(bloc[:, :, 1]))
+            mB = int(np.mean(bloc[:, :, 2]))
+            img_flou[by:by+N, bx:bx+N, 0] = mR
+            img_flou[by:by+N, bx:bx+N, 1] = mV
+            img_flou[by:by+N, bx:bx+N, 2] = mB
+    return img_flou</code></pre>
+
+<h2>Outils</h2>
+<ul>
+<li>Python 3</li>
+<li>NumPy (tableaux de pixels) et Matplotlib (affichage)</li>
+<li>Fichier de test : <code>lac.bmp</code> (image 24 bits)</li>
+</ul>
+
 <h2>Résultat</h2>
 <figure><img src="assets/img/python_bmp_resultat.png" alt="Résultat du script" onerror="this.style.display='none'">
-<figcaption><span class="todo">Capture du résultat + lien vers le code</span></figcaption></figure>
-<h2>Bilan</h2><p><span class="todo">Difficultés, améliorations.</span></p>
+<figcaption><span class="todo">Capture du résultat : image originale, retournée, miroir, niveaux de gris, flou (à déposer dans assets/img/python_bmp_resultat.png)</span></figcaption></figure>
+<p><a href="assets/docs/lecture_bmp.py" download>Télécharger le script complet (lecture_bmp.py)</a></p>
+
+<h2>Bilan</h2>
+<p>Ce TP m'a appris comment un fichier binaire est organisé (offsets, taille des champs, ordre des octets, padding) et à manipuler des images avec NumPy.
+J'ai dû corriger plusieurs points en cours de route : la taille du champ des bits par pixel, l'ordre BVR, et l'image à l'envers.
+<span class="todo">Ajoute une amélioration possible (par exemple gérer d'autres formats que le 24 bits, ou remplacer les boucles par du NumPy).</span></p>
 
 </main>
 <footer><div class="wrap">Portfolio BTS SIO option SISR – MyDigitalSchool – Session 2027</div></footer>
