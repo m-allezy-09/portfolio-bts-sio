@@ -107,8 +107,26 @@ for ligne in range(hauteur):
 </ul>
 
 <h2>Résultat</h2>
-<figure><img src="assets/img/python_bmp_resultat.png" alt="Résultat du script" onerror="this.style.display='none'">
-<figcaption><span class="todo">Capture du résultat : image originale, retournée, miroir, niveaux de gris, flou (à déposer dans assets/img/python_bmp_resultat.png)</span></figcaption></figure>
+<p>Sortie du script sur l'image de test (890 × 562 pixels, 24 bits) :</p>
+<pre><code>1. Lecture de l'entête du fichier BMP :
+Magic number : BM
+Taille du fichier : 1501718 octets
+Les pixels commencent à la position : 54
+Largeur : 890 pixels
+Hauteur : 562 pixels
+Bits par pixel : 24
+
+2. Lecture du premier pixel en bas à gauche :
+Rouge 9 Vert 12 Bleu 1
+
+3. Lecture du premier pixel de la deuxième ligne :
+Rouge 11 Vert 15 Bleu 0 (Padding de l'image : 2)</code></pre>
+<p>Le padding de 2 octets s'explique ainsi : 890 × 3 = 2670 octets par ligne, et 2670 n'est pas un multiple de 4 ; il faut donc 2 octets de plus pour atteindre 2672.</p>
+<figure><img src="assets/img/bmp-1-original.png" alt="Image affichée à l'envers"><figcaption>1. Image telle qu'elle est stockée dans le fichier : à l'envers, car les lignes d'un BMP sont rangées de bas en haut.</figcaption></figure>
+<figure><img src="assets/img/bmp-2-corrige.png" alt="Image corrigée"><figcaption>2. Image corrigée avec <code>np.flipud()</code>.</figcaption></figure>
+<figure><img src="assets/img/bmp-3-miroir.png" alt="Effet miroir"><figcaption>3. Bonus : effet miroir avec <code>np.fliplr()</code>.</figcaption></figure>
+<figure><img src="assets/img/bmp-4-gris.png" alt="Niveaux de gris"><figcaption>4. Bonus : niveaux de gris (moyenne des trois canaux).</figcaption></figure>
+<figure><img src="assets/img/bmp-5-flou.png" alt="Flou par blocs"><figcaption>5. Bonus : flou par blocs de 7 × 7 pixels.</figcaption></figure>
 <p><a href="assets/docs/lecture_bmp.py" download>Télécharger le script complet (lecture_bmp.py)</a></p>
 
 <h2>Bilan</h2>
