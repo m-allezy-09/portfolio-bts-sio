@@ -15,7 +15,7 @@
 
 <p><a href="realisations.html">← Toutes les réalisations</a></p>
 <h1>Script Python : lecture et traitement d'une image BMP</h1>
-<p><span class="tag">TP à l'école – MyDigitalSchool</span><span class="tag"><span class="todo">Période : janvier 2026 à mars 2026</span></span><span class="tag">Python</span></p>
+<p><span class="tag">TP à l'école – MyDigitalSchool</span><span class="tag">Période : janvier 2026 à mars 2026</span><span class="tag">Python</span></p>
 
 <h2>Contexte et besoin</h2>
 <p>Dans le cadre d'un TP, j'ai écrit un programme Python qui <strong>lit un fichier image au format BMP sans bibliothèque d'image</strong> :
@@ -132,7 +132,7 @@ Rouge 11 Vert 15 Bleu 0 (Padding de l'image : 2)</code></pre>
 <h2>Bilan</h2>
 <p>Ce TP m'a appris comment un fichier binaire est organisé (offsets, taille des champs, ordre des octets, padding) et à manipuler des images avec NumPy.
 J'ai dû corriger plusieurs points en cours de route : la taille du champ des bits par pixel, l'ordre BVR, et l'image à l'envers.
-<span class="todo">Ajoute une amélioration possible (par exemple gérer d'autres formats que le 24 bits, ou remplacer les boucles par du NumPy).</span></p>
+Le script a des limites que je connais : il ne gère que les images en 24 bits et ne vérifie pas la signature ni le nombre de bits par pixel avant de lire. Pour l'améliorer, je pourrais ajouter ces vérifications, remplacer la double boucle de lecture par une lecture directe avec NumPy (plus rapide sur de grandes images) et enregistrer l'image transformée dans un nouveau fichier BMP.</p>
 
 </main>
 <footer><div class="wrap">Portfolio BTS SIO option SISR – MyDigitalSchool – Session 2027</div></footer>
